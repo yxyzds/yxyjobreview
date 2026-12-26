@@ -39,11 +39,28 @@
       "url": "https://github.com/yxyzds/imageFE-wx",
       "status": "analyzed",
       "summary": "悬岛AI画坊微信小程序客户端，采用主包+任务分包架构、自定义 TabBar、双环境请求适配、风格重绘与文生图交互流程。"
+    },
+    {
+      "name": "stockJanus（私有仓库）",
+      "role": "全栈金融应用",
+      "stack": [
+        "Next.js 16",
+        "React 19",
+        "Hono",
+        "PostgreSQL",
+        "Drizzle ORM",
+        "TypeScript",
+        "Vitest",
+        "Clerk",
+        "6-Locale i18n"
+      ],
+      "url": "https://github.com/yxyzds/yxyjobreview",
+      "status": "analyzed",
+      "summary": "美股投资日记与估值平台 Monorepo（Web + API + Shared 估值引擎），涵盖 DCF/RDCF/P/E/EV-EBITDA 模型、AI 截图/文档交易提取与复盘、额度原子控制及 6 语言国际化。（公开站仅展示脱敏考点）"
     }
   ],
   "pendingInputs": [
-    "目标岗位名称、职级与 JD 描述",
-    "其他想纳入源码深挖的 GitHub 仓库链接（如 stockJanus）"
+    "目标岗位名称、职级与 JD 描述（补充后即可定制岗位冲刺场次）"
   ],
   "categories": [
     {

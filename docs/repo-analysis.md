@@ -23,6 +23,16 @@
   3. **分包与包体积治理**：任务中心拆入 `packageTask` 分包，可进一步配置 `preloadRule` 预下载、静态资源迁 CDN、管理 `miniprogram_npm` 构建产物。
   4. **生图状态机与体验优化**：将零散 loading 布尔状态收敛为显式状态机，结合退避轮询/订阅消息与缩略图 WebP 预览提升流畅度。
 
-## 3. 待补充仓库
+## 3. `stockJanus`（私有全栈仓库 · 脱敏分析摘要）
 
-- 在对话中发送其他仓库链接后，将在此追加分析并生成对应的模拟面试场次。
+- **技术栈**：Next.js 16 + React 19 + Hono + PostgreSQL + Drizzle ORM + TypeScript + pnpm Monorepo（含 `packages/shared` 与 Vitest 单测）+ Clerk 鉴权 + 6 语言国际化（`en`/`zh`/`zh-hant`/`ja`/`ko`/`fr`）。
+- **重点面试考点（对应第 4 场 `S-20261226-04`）**：
+  1. **PostgreSQL 部分唯一索引与快照冻结**：`WHERE is_my_fair_value = true` 保证单股唯一默认估值模型；不可变快照隔离历史决策假设与当前编辑。
+  2. **AI 额度原子预扣（Reserve-Release）**：条件 UPSERT 防并发穿透，需注意跨 UTC 午夜归还日期一致性与进程崩溃租约兜底。
+  3. **启动期幂等 DDL vs 版本化 Migration**：多副本并发启动锁风险与零停机 Expand-and-Contract 策略。
+  4. **LLM 结构化提取防御校验**：多模态交易识别（截图/PDF/Excel）的类型收窄、日历回读校验（显式 UTC）、币种/期权白名单与人机确认闭环。
+  5. **Monorepo 共享领域引擎**：DCF/RDCF/WACC/P/E/EV-EBITDA/XBRL 纯函数与边界防护（`wacc <= termGrowth`）及 Vitest 回归测试。
+  6. **外部金融数据层**：SEC EDGAR / Yahoo Finance 异构容错与交易时段感知的 `quote_cache`。
+  7. **全链路 6 语言 i18n**：服务端/客户端防闪烁一致性、编译期防漏翻与 API 错误码映射。
+
+> 注：由于本仓库为公开站点，此处仅保留脱敏后的架构考点，不包含任何私有源码片段、私有仓库链接或密钥。

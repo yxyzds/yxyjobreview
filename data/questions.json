@@ -893,5 +893,255 @@
     "bonusPoints": [
       "顺手检查中英文简历一致性：统一补齐 i18n、GitLab CI、Redis 等亮点并修正英文版细微排版（如 `stockJanus: :`、`crossdevice`）。"
     ]
+  },
+  {
+    "id": "Q-SJ-01",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "database",
+    "difficulty": "深挖",
+    "estimatedMinutes": 5,
+    "repo": "stockJanus（私有）",
+    "codeRef": "PostgreSQL Schema · 部分唯一索引与快照",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "PostgreSQL",
+      "Partial Index",
+      "数据建模",
+      "JSONB"
+    ],
+    "question": "在 stockJanus 的估值模型表里，每只股票允许保存多套估值模型（DCF / RDCF / P/E / EV-EBITDA / SOTP），但要求“同一个用户对同一只股票最多只能有一个模型被标记为 My Fair Value”。你在数据库层是怎么保证这个约束的？另外为什么还要单独设计估值快照表？",
+    "followUps": [
+      "相比在业务代码里先 UPDATE 全部置 false 再 UPDATE 当前置 true，PostgreSQL 的部分唯一索引（WHERE is_my_fair_value = true）能解决什么并发问题？切换默认估值模型时的事务 SQL 应该怎么写？",
+      "模型假设字段用 jsonb 存储有哪些好处？如果未来某个假设字段改名或结构升级，历史冻结快照（snapshots）怎么保证仍然可读、可渲染？"
+    ],
+    "codeFindings": "设计亮点：schema 已通过 Partial Unique Index 在存储层强约束单只股票唯一 My Fair Value，并独立出不可变快照表隔离“历史决策时点假设”与“当前模型编辑”。",
+    "answerPoints": [
+      "部分唯一索引：UNIQUE INDEX (user_id, stock_id) WHERE is_my_fair_value = true，既允许多个 false 行共存，又从数据库层杜绝并发双 true。",
+      "切换原子性：在一个事务内先将旧 true 置 false，再将目标行置 true（避免中间态或唯一键冲突），必要时可配合 DEFERRABLE 约束或显式顺序更新。",
+      "快照不可变性：交易决策关联的是当时的快照 fair_value 与完整 assumptions/outputs JSONB，后续用户调整模型不会篡改历史复盘依据；建议在 jsonb 中引入 schemaVersion 方便前端兼容旧结构。"
+    ],
+    "bonusPoints": [
+      "能补充说明估值模型中 numeric(12, 4) 与 fractional shares numeric(18, 4) 避免浮点精度丢失的设计考量。"
+    ]
+  },
+  {
+    "id": "Q-SJ-02",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "backend",
+    "difficulty": "深挖",
+    "estimatedMinutes": 5,
+    "repo": "stockJanus（私有）",
+    "codeRef": "AI 额度控制 · Reserve-Release 原子模式",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "并发控制",
+      "PostgreSQL",
+      "UPSERT",
+      "配额限流",
+      "边界条件"
+    ],
+    "question": "在 stockJanus 的 AI 复盘与截图导入额度模块中，你使用了单条 INSERT ... ON CONFLICT DO UPDATE ... WHERE count < LIMIT RETURNING count 来原子预扣每日配额，并在模型调用失败后归还名额。请解释它为什么防并发穿透，以及它在跨 UTC 午夜时会遇到什么微妙边界 Bug？",
+    "followUps": [
+      "假设用户在 UTC 23:59:58 成功预扣了当天名额，AI 接口超时到 00:00:03 才失败并执行归还（releaseSlot），此时会扣减哪一天的数据？怎么修？",
+      "如果进程在预扣名额之后、调用 AI 模型返回之前崩溃（OOM / 重启），这个名额永远不会归还，怎么设计租约或兜底机制？"
+    ],
+    "codeFindings": "工程进步点：相比早期项目的 read-modify-write 积分扣减，这里已经升级为数据库原子条件 UPSERT + 失败补偿。潜藏细节：consume 与 release 各自独立调用 new Date() 计算当天日期，存在跨 UTC 0 点错位归还的边界风险。",
+    "answerPoints": [
+      "并发原理：PostgreSQL 行锁保证同一 (user_id, day, kind) 的冲突更新串行化，WHERE count < LIMIT 条件在锁内求值，RETURNING 仅在确实抢到名额时返回行。",
+      "跨日修复：让 consumeSlot 返回实际占用的 { ok: true, day }（或 reservationToken），releaseSlot 必须显式传入同一个 day 参数归还，避免跨午夜错减次日计数。",
+      "崩溃兜底：如果配额需要强可靠，可改用带状态和过期时间的预占流水表（reserved / committed / released + expires_at）或结合后台任务清理僵尸预占。"
+    ],
+    "bonusPoints": [
+      "对比单库计数表与 Redis 令牌桶/滑动窗口在高并发多实例部署下的优缺点。"
+    ]
+  },
+  {
+    "id": "Q-SJ-03",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "database",
+    "difficulty": "进阶",
+    "estimatedMinutes": 4,
+    "repo": "stockJanus（私有）",
+    "codeRef": "数据库演进 · 启动期 DDL vs Migration",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "PostgreSQL",
+      "Drizzle",
+      "Migration",
+      "高可用发布"
+    ],
+    "question": "在 stockJanus 中，除了 drizzle-kit 迁移配置外，你还在服务启动时执行了一段幂等的 ensureSchema（ADD COLUMN IF NOT EXISTS / CREATE TABLE IF NOT EXISTS + 历史 JSONB 等级字段回填）。这种做法在个人开发和多人多实例生产环境中各自有什么利弊？",
+    "followUps": [
+      "如果生产环境同时启动 5 个 API 容器副本，它们并发执行 ALTER TABLE 和大表 UPDATE 回填，可能引发什么故障？",
+      "面向零停机发布（Rolling Update），修改列名或删除字段应该遵循什么“Expand and Contract”步骤？"
+    ],
+    "codeFindings": "ensureSchema 对快速单机/个人迭代非常方便，但随着用户和数据量增长，启动期 DDL 与数据回填应拆离为独立的迁移 Job 与后台回填脚本。",
+    "answerPoints": [
+      "优点：零运维门槛、新环境启动即齐备、适合早期单实例 MVP 阶段防忘跑迁移。",
+      "多实例风险：ALTER TABLE 需要获取 AccessExclusiveLock，并发启动容易阻塞/锁等待超时，大表 UPDATE 回填会拖慢服务冷启动并触发健康检查失败；且与 drizzle-kit 状态容易产生漂移（schema drift）。",
+      "演进方案：将 Schema 变更收敛到版本化 migration 文件（CI/CD 发布前单次执行，配合 advisory lock）；破坏性变更走 Expand（加新列双写）→ Backfill（分批回填）→ Switch Read → Contract（删旧列）。"
+    ],
+    "bonusPoints": [
+      "提到给回填 UPDATE 加上分批 LIMIT 与索引条件，避免长事务引发表膨胀（MVCC dead tuples）。"
+    ]
+  },
+  {
+    "id": "Q-SJ-04",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "backend",
+    "difficulty": "深挖",
+    "estimatedMinutes": 5,
+    "repo": "stockJanus（私有）",
+    "codeRef": "AI 交易提取 · 结构化解析与防御校验",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "LLM工程化",
+      "结构化输出",
+      "数据校验",
+      "多模态"
+    ],
+    "question": "stockJanus 支持从券商截图、PDF 和 Excel 中用 AI 提取股票与期权交易记录。大语言模型输出天然存在幻觉和格式飘移，你是如何在代码里做防御式清洗、日期合法性校验和人机确认闭环的？",
+    "followUps": [
+      "为什么像“2026-02-30”这样的字符串仅靠正则 /^\\d{4}-\\d{2}-\\d{2}$/ 拦不住？另外用 new Date(dateStr + \"T12:00:00\") 解析日期在服务器不同时区下有什么潜在坑？",
+      "如果一张券商截图里包含非 USD 币种、或把股票误识别成看涨/看跌期权（call/put），你怎么设计过滤统计与用户二次确认交互？"
+    ],
+    "codeFindings": "设计亮点：提取层已经做了 ticker/currency/date/optionRight（兼容中英文看涨/看漲/看跌）等多重归一化与回读校验（防止 JS 日期自动进位）；细节优化点：日期校验建议显式加 Z 走 UTC getter（getUTCFullYear 等），并引入 Zod 统一约束契约。",
+    "answerPoints": [
+      "防御原则：永远不信任 LLM 原始 JSON——做类型收窄、有限数校验（Number.isFinite）、正则+日历回读校验（年/月/日严格相等）、币种与业务枚举白名单过滤，并记录 skippedCount 透明告知用户。",
+      "时区细节：无时区后缀的字符串受运行环境本地时区影响，推荐显式使用 UTC（T12:00:00Z + getUTC*）或纯整数日历校验，避免容器部署在不同时区行为漂移。",
+      "人机协同（Human-in-the-loop）：AI 只产出预填充草稿（Preview），展示识别置信度/跳过条数，必须经用户核对确认后再批量落库（配合幂等去重）。"
+    ],
+    "bonusPoints": [
+      "补充：用真实脱敏样本构建离线评测集（Eval Set），每次改动 prompt 或切换模型时自动对比字段准确率与回归。"
+    ]
+  },
+  {
+    "id": "Q-SJ-05",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "system",
+    "difficulty": "进阶",
+    "estimatedMinutes": 4,
+    "repo": "stockJanus（私有）",
+    "codeRef": "Monorepo packages/shared · 金融估值引擎",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "Monorepo",
+      "pnpm workspace",
+      "领域建模",
+      "Vitest",
+      "DCF"
+    ],
+    "question": "你把 DCF、RDCF、WACC、P/E、EV/EBITDA、敏感性矩阵和 XBRL 解析全部抽进了 packages/shared 并配了 Vitest 单元测试。为什么要做这层共享包隔离？在设计 DCF 核心纯函数时要注意哪些边界条件？",
+    "followUps": [
+      "当用户拖动滑块实时查看 DCF 敏感性矩阵（WACC × 永续增长率 g）时，如果某格出现 WACC <= g 会发生什么？代码和 UI 分别怎么处理？",
+      "为什么前端实时试算与后端保存快照最好复用同一份纯函数，而不是各自实现一套公式？"
+    ],
+    "codeFindings": "架构亮点：packages/shared 彻底解耦了金融公式与 React/Hono 框架，具备极高可测性（dcf、rdcf、pe、evebitda、wacc、xbrl、session-close 均配有 Vitest 测试）。",
+    "answerPoints": [
+      "单一真相源（Single Source of Truth）：避免前后端两套计算公式出现口径偏差；前端滑块实时计算零网络延迟，后端落库快照前用同一纯函数重算校验防篡改。",
+      "纯函数设计：无副作用、不依赖全局时钟或网络（如 startYear 作为参数传入），单元测试能稳定复现极端边界。",
+      "数学与业务边界：严格拦截 WACC <= termGrowth（终值分母为零或负）、revenue <= 0、shares <= 0；区分“股权价值”与“企业价值”（EV - 净债务 = Equity）及安全边际（MOS）折扣时机。"
+    ],
+    "bonusPoints": [
+      "能补充说明 pnpm workspace 的类型共享和 CI 测试门禁如何防止改一个模型意外破坏另一个视图。"
+    ]
+  },
+  {
+    "id": "Q-SJ-06",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "async",
+    "difficulty": "进阶",
+    "estimatedMinutes": 4,
+    "repo": "stockJanus（私有）",
+    "codeRef": "外部金融数据层 · EDGAR + Yahoo + Quote Cache",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "第三方集成",
+      "缓存策略",
+      "XBRL",
+      "容错降级"
+    ],
+    "question": "stockJanus 集成了 SEC EDGAR 财报数据与 Yahoo Finance 行情/预测/WACC 数据，并设计了 quote_cache 表（含 session_date 与 session_close）。面向这类不稳定、限流且字段异构的外部数据源，你的缓存与容错策略是什么？",
+    "followUps": [
+      "美股有盘前、盘中、盘后、周末与节假日休市之分，行情缓存 TTL 应该用固定时间（比如 5 分钟），还是感知交易时段动态调整？",
+      "不同公司向 SEC 提交的 XBRL 标签可能不一致或缺失（比如自由现金流/总债务的口径差异），怎么保证解析层的健壮性与可排查性？"
+    ],
+    "codeFindings": "设计思路：引入 quote_cache 持久化最近交易日收盘价（session_close）与日期（session_date），并把 XBRL 映射逻辑独立到 shared 包做了单元测试。",
+    "answerPoints": [
+      "时段感知缓存：盘中短 TTL（或按需刷新）防超卖/脏价，盘后与休市期直接复用最近交易日 session_close 缓存，大幅降低外部 API 调用量与限流风险。",
+      "异构容错：为每个财务指标维护按优先级排序的 XBRL Tag 候选列表与单位校验，保留数据来源/财报截止期元信息；外部接口失败时返回陈旧缓存并标记 stale 而非整页报错。",
+      "合规与礼貌调用：SEC EDGAR 要求带合规 User-Agent 并控制每秒请求频率；请求层配置 timeout、并发合并（singleflight）防同一股票被重复穿透拉取。"
+    ],
+    "bonusPoints": [
+      "能补充说明：遇到 Yahoo 等非官方稳定数据源变更字段时，怎么靠 Schema 校验与告警第一时间感知。"
+    ]
+  },
+  {
+    "id": "Q-SJ-07",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "frontend",
+    "difficulty": "进阶",
+    "estimatedMinutes": 4,
+    "repo": "stockJanus（私有）",
+    "codeRef": "apps/web/src/i18n · 6 语言国际化架构",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "Next.js App Router",
+      "i18n",
+      "错误码映射",
+      "TypeScript"
+    ],
+    "question": "你在 stockJanus 里同时支持了 6 种语言（en、zh、zh-hant、ja、ko、fr），而且包含了 api-errors.ts 错误映射和服务端/客户端语言读取。在 Next.js App Router 中，如何避免 SSR 阶段语言闪烁、类型漏翻以及后端错误信息写死单语言？",
+    "followUps": [
+      "如何借助 TypeScript 保证新增一个文案 Key 后，6 种语言包只要漏翻任何一个就会在编译期报错？",
+      "为什么后端 API 最好返回稳定的错误码（errorCode）而不是只返回英文/中文文案？前端 api-errors 映射层怎么设计兜底？"
+    ],
+    "codeFindings": "架构亮点：i18n 同时覆盖服务端读取（server.ts）、客户端 Provider、Clerk 本地化组件以及 API 错误码翻译映射，是把过往多市场电商经验沉淀到个人全栈项目的很好体现。",
+    "answerPoints": [
+      "防闪烁与 SSR 一致性：在服务端（Cookie / Accept-Language / 路由段）确定 locale 并注入初始 HTML，确保首屏与客户端 hydration 使用同一个语言包。",
+      "编译期防漏翻：以基准语言（如 en.ts）作为 Messages 类型来源，其他 5 个语言文件显式标注 satisfies Messages / typeof en，缺键或占位符参数不匹配直接编译报错。",
+      "全链路错误国际化：API 统一返回结构化 { code, message }，前端通过 api-errors.ts 按 code 映射到当前语言文案，未知 code 平滑回退到通用错误提示并保留可追踪信息。"
+    ],
+    "bonusPoints": [
+      "补充：繁体中文（zh-hant）、日语、韩语和法语在财务术语（如自由现金流、安全边际）和数字格式上的差异化处理。"
+    ]
+  },
+  {
+    "id": "Q-SJ-08",
+    "sessionId": "S-20261226-04",
+    "createdAt": "2026-12-26",
+    "category": "system",
+    "difficulty": "进阶",
+    "estimatedMinutes": 4,
+    "repo": "ImageArt → stockJanus 演进",
+    "codeRef": "两个自研全栈项目的技术成熟度对比",
+    "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+    "tags": [
+      "技术演进",
+      "自我总结",
+      "工程成熟度",
+      "面试加分"
+    ],
+    "question": "对比你早期开发的 ImageArt（Express + MongoDB + 小程序）和后来的 stockJanus（Next.js 16 + Hono + PostgreSQL + Drizzle + Monorepo + Vitest），你觉得自己在工程能力上最大的 3 个进步是什么？如果再做第三个产品，你还会改进什么？",
+    "followUps": [
+      "为什么同样是做“AI 额度/积分扣减”，你在 stockJanus 里做得比早期 ImageArt 严谨得多？中间是踩了什么坑促成这个认知的？"
+    ],
+    "codeFindings": "这是一个能瞬间拉高面试官印象分的“黄金自述题”——用两个真实项目的代码演进证明你具备极强的复盘和自我迭代能力。",
+    "answerPoints": [
+      "进步 1（数据与并发严谨性）：从无约束 MongoDB + read-modify-write 积分扣减，演进到 PostgreSQL 强类型/numeric 精度、Partial Unique Index 业务约束、不可变快照与原子 Reserve-Release 配额控制。",
+      "进步 2（类型安全与架构分层）：从单仓库 JS 散落逻辑（Controller 混杂上传/重试），演进到 pnpm Monorepo + TypeScript 端到端共享领域包（packages/shared）并补齐 Vitest 纯函数单测。",
+      "进步 3（产品与工程闭环）：6 语言全链路 i18n、AI 提取防御式校验与人机确认、Clerk 鉴权与 PostHog 埋点观测。",
+      "下一步改进方向：统一收敛 CI/CD 迁移流水线与 API 集成测试、补齐异步任务队列与跨日配额租约、建立 AI 提取离线评测集。"
+    ],
+    "bonusPoints": [
+      "面试收尾时主动展示“我不仅能写功能，还会主动复盘旧代码里的技术债并在新项目里系统性地解决它”。"
+    ]
   }
 ]

@@ -78,5 +78,31 @@
       "Q-RES-11",
       "Q-RES-12"
     ]
+  },
+  {
+    "id": "S-20261226-04",
+    "date": "2026-12-26",
+    "title": "stockJanus 源码深挖：PostgreSQL 约束、AI 额度原子控制与全栈 Monorepo",
+    "phase": "代码深挖 · 第 4 场",
+    "source": "基于 stockJanus 私有仓库分析（已脱敏）",
+    "focusCategories": [
+      "database",
+      "backend",
+      "system",
+      "async",
+      "frontend"
+    ],
+    "estimatedMinutes": 45,
+    "summary": "聚焦部分唯一索引与估值快照、AI 额度 Reserve-Release 与跨日边界、启动 DDL vs 迁移、LLM 结构化提取校验、Monorepo 估值纯函数引擎、外部金融数据缓存、6 语言 i18n 与个人工程演进总结。",
+    "questionIds": [
+      "Q-SJ-01",
+      "Q-SJ-02",
+      "Q-SJ-03",
+      "Q-SJ-04",
+      "Q-SJ-05",
+      "Q-SJ-06",
+      "Q-SJ-07",
+      "Q-SJ-08"
+    ]
   }
 ]

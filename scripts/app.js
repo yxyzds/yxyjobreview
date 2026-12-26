@@ -166,6 +166,19 @@
     return [...new Set(appState.data.questions.map((q) => q.repo))];
   }
 
+  function getSourceBucketCount() {
+    const buckets = new Set();
+    for (const q of appState.data.questions) {
+      const r = q.repo || "";
+      if (r.includes("imageArtBE")) buckets.add("imageArtBE");
+      else if (r.includes("imageFE-wx")) buckets.add("imageFE-wx");
+      else if (r.includes("stockJanus")) buckets.add("stockJanus");
+      else if (r.includes("简历")) buckets.add("resume");
+      else buckets.add("general");
+    }
+    return buckets.size;
+  }
+
   function computeStats(questions = appState.data.questions) {
     const stats = { total: questions.length, mastered: 0, learning: 0, review: 0, fresh: 0, starred: 0, noted: 0 };
     for (const q of questions) {
@@ -381,7 +394,7 @@
           <div class="hero-eyebrow">${heroEyebrow}</div>
           <h1 class="hero-title">围绕你的真实代码与目标岗位，<br/>沉淀每一轮模拟面试与复盘。</h1>
           <p class="hero-desc">
-            已结合 <code>imageArtBE</code>、<code>imageFE-wx</code> 源码分析与${candidate.resumeStatus === "ready" ? "脱敏简历经历" : "核心项目架构"}，累计沉淀 ${sessions.length} 场次、${stats.total} 道高信号追问题目。补充<strong>目标岗位 JD</strong> 或更多仓库链接后，可继续生成下一轮定向面试。
+            已结合 <code>imageArtBE</code>、<code>imageFE-wx</code>、<code>stockJanus</code> 源码分析与${candidate.resumeStatus === "ready" ? "脱敏简历经历" : "核心项目架构"}，累计沉淀 ${sessions.length} 场次、${stats.total} 道高信号追问题目。补充<strong>目标岗位 JD</strong> 后，即可继续生成定向冲刺场次。
           </p>
         </div>
         <div class="hero-actions">
@@ -396,7 +409,7 @@
         <div class="metric-item">
           <div class="metric-label">题库总量</div>
           <div class="metric-value">${stats.total}</div>
-          <div class="metric-sub">${sessions.length} 场次 · ${getUniqueRepos().length} 类来源</div>
+          <div class="metric-sub">${sessions.length} 场次 · ${getSourceBucketCount()} 类来源</div>
         </div>
         <div class="metric-item">
           <div class="metric-label">已掌握</div>
