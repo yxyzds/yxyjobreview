@@ -1,0 +1,42 @@
+[
+  {
+    "id": "S-20261226-01",
+    "date": "2026-12-26",
+    "title": "imageArtBE 后端核心、事务一致性与支付安全深挖",
+    "phase": "代码初筛 · 第 1 场",
+    "source": "基于 yxyzds/imageArtBE 源码分析生成",
+    "focusCategories": ["database", "payment", "async", "backend"],
+    "estimatedMinutes": 45,
+    "summary": "围绕真实后端代码中的 MongoDB 事务边界、积分并发竞态、微信支付回调幂等、Flux 异步任务回调与 Express 中间件设计展开压力追问。",
+    "questionIds": [
+      "Q-DB-01",
+      "Q-DB-02",
+      "Q-PAY-01",
+      "Q-PAY-02",
+      "Q-ASYNC-01",
+      "Q-ASYNC-02",
+      "Q-DB-03",
+      "Q-BE-01",
+      "Q-BE-02"
+    ]
+  },
+  {
+    "id": "S-20261226-02",
+    "date": "2026-12-26",
+    "title": "imageFE-wx 小程序架构、全链路设计与项目复盘",
+    "phase": "代码初筛 · 第 2 场",
+    "source": "基于 yxyzds/imageFE-wx 与双端协同源码分析生成",
+    "focusCategories": ["miniprogram", "frontend", "system", "behavioral"],
+    "estimatedMinutes": 35,
+    "summary": "聚焦小程序冷启动初始化竞态、云托管双环境请求封装、分包性能优化、全链路高可用演进、动态配置与 STAR 项目复盘。",
+    "questionIds": [
+      "Q-WX-01",
+      "Q-WX-02",
+      "Q-WX-03",
+      "Q-FE-01",
+      "Q-SYS-01",
+      "Q-SYS-02",
+      "Q-BH-01"
+    ]
+  }
+]
