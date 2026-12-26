@@ -381,7 +381,7 @@
           <div class="hero-eyebrow">${heroEyebrow}</div>
           <h1 class="hero-title">围绕你的真实代码与目标岗位，<br/>沉淀每一轮模拟面试与复盘。</h1>
           <p class="hero-desc">
-            已深度扫描 <code>imageArtBE</code> 与 <code>imageFE-wx</code> 源码并生成 ${stats.total} 道高信号追问题目。把你的<strong>简历</strong>、<strong>目标岗位 JD</strong> 和其他仓库链接发到对话后，系统会自动迭代新一轮定向场次。
+            已结合 <code>imageArtBE</code>、<code>imageFE-wx</code> 源码分析与${candidate.resumeStatus === "ready" ? "脱敏简历经历" : "核心项目架构"}，累计沉淀 ${sessions.length} 场次、${stats.total} 道高信号追问题目。补充<strong>目标岗位 JD</strong> 或更多仓库链接后，可继续生成下一轮定向面试。
           </p>
         </div>
         <div class="hero-actions">

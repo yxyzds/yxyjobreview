@@ -2,10 +2,10 @@
 window.__INTERVIEW_DATA__ = {
   "profile": {
     "candidate": {
-      "name": "待补充（发送简历后自动更新）",
-      "targetRole": "待补充（发送目标岗位 JD 后自动定制）",
+      "name": "已导入（公开仓库已脱敏）",
+      "targetRole": "全栈 / 前端工程师（待补充目标 JD）",
       "targetLevel": "待补充",
-      "resumeStatus": "pending",
+      "resumeStatus": "ready",
       "jdStatus": "pending",
       "updatedAt": "2026-12-26"
     },
@@ -44,9 +44,8 @@ window.__INTERVIEW_DATA__ = {
       }
     ],
     "pendingInputs": [
-      "个人简历（Markdown / 文本 / 文件）",
-      "目标岗位名称与 JD 描述",
-      "其他需要纳入出题范围的 GitHub 仓库链接"
+      "目标岗位名称、职级与 JD 描述",
+      "其他想纳入源码深挖的 GitHub 仓库链接（如 stockJanus）"
     ],
     "categories": [
       {
@@ -148,6 +147,36 @@ window.__INTERVIEW_DATA__ = {
         "Q-SYS-01",
         "Q-SYS-02",
         "Q-BH-01"
+      ]
+    },
+    {
+      "id": "S-20261226-03",
+      "date": "2026-12-26",
+      "title": "简历深挖：Next.js SSR、B 端架构、PostgreSQL 全栈与职业复盘",
+      "phase": "简历深挖 · 第 3 场",
+      "source": "基于中英文简历经历定制（已脱敏）",
+      "focusCategories": [
+        "frontend",
+        "backend",
+        "database",
+        "system",
+        "behavioral"
+      ],
+      "estimatedMinutes": 50,
+      "summary": "覆盖多市场电商 Next.js SSR + React Query 缓存、i18n 与响应式、复杂 B 端 Vue/AngularJS、stockJanus 的 Hono + PostgreSQL + Drizzle、Redis、GitLab CI 发布规范、创业到重返团队与空窗期表达。",
+      "questionIds": [
+        "Q-RES-01",
+        "Q-RES-02",
+        "Q-RES-03",
+        "Q-RES-04",
+        "Q-RES-05",
+        "Q-RES-06",
+        "Q-RES-07",
+        "Q-RES-08",
+        "Q-RES-09",
+        "Q-RES-10",
+        "Q-RES-11",
+        "Q-RES-12"
       ]
     }
   ],
@@ -674,7 +703,379 @@ window.__INTERVIEW_DATA__ = {
       "bonusPoints": [
         "建议在发送你的简历和目标岗位 JD 后，我们将本题定制为与岗位核心要求高度对齐的 3 个定向项目故事。"
       ]
+    },
+    {
+      "id": "Q-RES-01",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "frontend",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "Next.js (SSR) + React Query Feed",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Next.js",
+        "SSR",
+        "React Query",
+        "SEO",
+        "缓存策略"
+      ],
+      "question": "你在多市场杂货配送 Web 项目中同时使用了 Next.js SSR 和 React Query 来做首页 Feed 与缓存。能否完整说明首屏数据是如何从服务端流转到客户端水合（Hydration）并交给 React Query 接管的？",
+      "followUps": [
+        "如果服务端渲染的 Feed 和客户端 React Query 首次请求的数据不一致，会引发什么现象（Hydration Mismatch）？你如何通过 Dehydrate / Hydrate 或 staleTime 避免重复请求与闪烁？",
+        "定位选址（经纬度/门店）变化后，如何精确设计 React Query 的 queryKey、缓存失效范围与竞态取消，避免旧门店的商品价格短暂闪现在新地址页面上？"
+      ],
+      "codeFindings": "简历同时强调了 SSR SEO 优化与 React Query Feed 缓存，但未写明渲染性能提升指标（如 LCP/TTFB）——面试官大概率会顺着数据流与量化结果深挖。",
+      "answerPoints": [
+        "讲清链路：SSR 阶段按国家/定位预拉取首屏公开 Feed → 序列化写入 HydrationBoundary/dehydratedState → 客户端激活后复用缓存并按 staleTime 控制后台静默刷新。",
+        "说明多维度缓存键：queryKey 必须纳入 market/locale/latLng 或 storeId/filter，避免切换市场或定位后串数据；利用 React Query 的 AbortSignal 自动取消过期请求。",
+        "对比渲染策略：SEO 关键页（品类/门店/商品详情）走 SSR/ISR + 合理的 Cache-Control，高度个性化状态（购物车、登录态）留到客户端加载。"
+      ],
+      "bonusPoints": [
+        "提前准备 1~2 个可验证的前后对比数据（TTFB、LCP、首屏请求数、缓存命中率）。"
+      ]
+    },
+    {
+      "id": "Q-RES-02",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "frontend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "i18n 多语言配置表 + 响应式布局",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "i18n",
+        "SEO",
+        "响应式",
+        "SCSS"
+      ],
+      "question": "多国家市场（东南亚）和多语言平台在做前端 i18n 与桌面/移动端响应式适配时，除了替换翻译文案外，还有哪些容易被忽略的工程细节和坑？",
+      "followUps": [
+        "不同语言文案长度差异很大（如英文 vs 印尼语/泰语/越南语）时，怎么在 SCSS 与组件层面防止按钮截断、卡片错位和表格溢出？",
+        "面向多国家市场的 SEO，除了 SSR 输出对应语言 HTML，还需要配合哪些机制（如 URL 策略、hreflang、货币/日期/数字格式化）？"
+      ],
+      "codeFindings": "中文简历明确提到了配合 i18n 配置表落地多市场文案以及 SCSS 媒体查询适配，英文版简历里可以酌情补充这一亮点以保持一致。",
+      "answerPoints": [
+        "国际化不止文案：还包括 Intl.NumberFormat 货币小数位（如印尼盾无小数 vs 新加坡元）、时区/日期格式、手机号格式、排序规则与字距行高差异（泰语上下标容易被 overflow:hidden 裁切）。",
+        "配置治理：i18n Key 命名规范、缺失 Key 兜底语言、按路由/语言按需加载字典避免包体积膨胀、文案热更新与 CI 校验。",
+        "响应式策略：移动优先（Mobile First）断点设计、Flex/Grid 自适应而非写死宽高、触控热区与 Hover 状态区分（@media (hover: hover)）。"
+      ],
+      "bonusPoints": [
+        "能提及多市场 URL 结构（子路径 /sg/、/th/ vs 子域名）及 hreflang/canonical 配置对搜索引擎收录的影响。"
+      ]
+    },
+    {
+      "id": "Q-RES-03",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "frontend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 大型 B 端运营系统",
+      "codeRef": "Vue + AngularJS 复杂表格与表单",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "B端系统",
+        "Vue",
+        "AngularJS",
+        "复杂表单",
+        "遗留迁移"
+      ],
+      "question": "你在大型 B 端财务结算/营销系统里维护了几十个菜单页面，同时存在 Vue 和 AngularJS 两套代码。在面对复杂数据结构、多字段联动校验和老代码演进时，你是怎么设计和把控质量的？",
+      "followUps": [
+        "财务结算和营销创建页往往包含数十个字段与动态规则校验，如何避免校验逻辑和提交数据转换代码变成一团难以维护的意大利面？",
+        "新老框架（Vue + AngularJS）并存时，你们是怎么控制渐进式重构边界的？如果出现跨模块状态或权限共享怎么处理？"
+      ],
+      "codeFindings": "该经历非常适合体现工程化抽象能力（Schema 驱动表单、DTO 转换层、接口契约规范）。面试官可能会追问一个具体的“复杂表单或结算校验踩坑实例”。",
+      "answerPoints": [
+        "分层解耦：将后端原始 DTO 与前端表单 ViewModel 分离（Adapter/Mapper 层统一做数据解构、空值兜底、金额分转元等），避免组件里到处散落字段转换。",
+        "校验抽离：使用声明式/Schema 规则驱动字段联动与异步校验，区分字段级即时校验与提交级跨字段业务规则。",
+        "渐进治理：通过路由/微前端或 iframe/挂载容器隔离新老框架，冻结 AngularJS 老模块只修 Bug、新需求统一落 Vue，沉淀通用表格/搜索/弹窗模板与接口定义文档。"
+      ],
+      "bonusPoints": [
+        "提到财务金额前端展示与计算严禁用原生 float 直接相加（精度问题），以及防重复提交保护。"
+      ]
+    },
+    {
+      "id": "Q-RES-04",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "frontend",
+      "difficulty": "基础",
+      "estimatedMinutes": 3,
+      "repo": "简历 · 前端实习经历",
+      "codeRef": "React 功能组件 + 小程序组件库",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "组件库",
+        "React",
+        "小程序",
+        "API设计"
+      ],
+      "question": "你在实习期间参与编写了小程序组件库和 React 功能组件。在设计一个会被多个业务方复用的基础组件时，你最看重哪些 API 设计原则？",
+      "followUps": [
+        "受控组件（Controlled）与非受控组件（Uncontrolled）有什么区别？如果一个选择器/输入框组件需要同时兼容两种模式，你会怎么设计 props？"
+      ],
+      "codeFindings": "实习经历偏早期，回答时重点不在规模，而在展示清晰的组件抽象意识与工程规范。",
+      "answerPoints": [
+        "最小且语义化的 API 面：默认值合理、命名与团队规范一致、避免过度暴露内部实现或堆砌几十个布尔 prop（必要时采用组合式插槽/renderProps）。",
+        "受控与非受控：同时支持 value/onChange 与 defaultValue，通过判断 value !== undefined 切换内部 state 与外部受控源。",
+        "样式隔离与可访问性：明确主题变量/外部样式覆盖入口、完整文档与典型边界用例（空态、超长文本、禁用态、加载态）。"
+      ],
+      "bonusPoints": [
+        "结合你后来在 imageFE-wx 里使用 tdesign-miniprogram 的体验，反向总结好组件库与难用组件库的差别。"
+      ]
+    },
+    {
+      "id": "Q-RES-05",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "backend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · stockJanus 全栈项目",
+      "codeRef": "Next.js + Hono + Drizzle + TypeScript",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Hono",
+        "Drizzle",
+        "TypeScript",
+        "Next.js",
+        "技术选型"
+      ],
+      "question": "在 stockJanus 项目中，你选择了 Next.js + Hono + PostgreSQL + Drizzle + TypeScript 这套组合。相比传统的 Express + Prisma，为什么选择 Hono 和 Drizzle？这套架构的端到端类型安全是怎么落地的？",
+      "followUps": [
+        "Next.js 本身已有 Route Handlers / Server Actions，为什么还要单独引入 Hono？在部署、中间件复用和边界清晰度上有哪些收益与代价？",
+        "Drizzle 这种偏 SQL-first 的 ORM 在复杂查询、事务和数据库迁移（Migration）上有哪些优势，又有哪些需要注意的局限？"
+      ],
+      "codeFindings": "从 ImageArt（Express + MongoDB）演进到 stockJanus（Hono + PostgreSQL + Drizzle + TS），是一个非常亮眼的技术栈升级故事——面试官会重点考察你是否真正理解选型权衡而非追新。",
+      "answerPoints": [
+        "Hono 优势：基于 Web Standards（Fetch API），轻量高性能、路由与中间件类型推导优秀、支持 Hono RPC 在前后端共享接口契约，且易于部署到 Serverless/Edge/Node 多种运行时。",
+        "Drizzle 优势：零额外 Rust 查询引擎依赖、冷启动快、贴近 SQL 语义方便掌控索引与执行计划、与 TypeScript schema 类型推导紧密结合。",
+        "端到端类型闭环：DB Schema（Drizzle）→ 校验层（Zod）→ API 路由（Hono RPC）→ 前端调用，编译期捕获字段改动与空值风险，并坦诚提及代价（生态成熟度与复杂动态查询拼接成本）。"
+      ],
+      "bonusPoints": [
+        "如果将来把 stockJanus GitHub 仓库也连进来，我们可以针对真实 Drizzle schema 和 API 路由继续深挖！"
+      ]
+    },
+    {
+      "id": "Q-RES-06",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "database",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · stockJanus 全栈项目",
+      "codeRef": "PostgreSQL 交易记录与估值模型设计",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "PostgreSQL",
+        "数据建模",
+        "金融精度",
+        "时区",
+        "估值模型"
+      ],
+      "question": "stockJanus 涉及美股交易记录、决策日记、估值模型和敏感性分析。在设计 PostgreSQL 表结构与数值计算时，你会如何保证金额精度、持仓成本计算和美股交易日/时区的准确性？",
+      "followUps": [
+        "如果直接用 JavaScript 的 number 存储股票价格、股数（支持碎股）和手续费，会产生什么问题？PostgreSQL 和前端计算层分别怎么解决？",
+        "如果遇到股票拆股（如 1 拆 10）、分红再投入或修改了一条历史交易记录，你的持仓成本、已实现/未实现盈亏和历史估值快照怎么保持一致？"
+      ],
+      "codeFindings": "简历提到实现了多种估值模型和敏感性分析，面试官很可能会让你挑一个模型（如 DCF / PE / PB / PEG）现场讲清核心假设、公式边界和极端参数保护。",
+      "answerPoints": [
+        "精度方案：PostgreSQL 使用 NUMERIC(precision, scale) 存储价格/股数/金额（禁用 float/double）；后端与前端涉及资金运算使用 Decimal.js/Big.js 或最小单位整数，接口序列化为字符串防 JSON 精度丢失。",
+        "时区与交易日：所有时间戳统一存 TIMESTAMPTZ（UTC），同时显式记录交易日 trade_date（DATE，按 America/New_York 美东交易日），避免夏令时切换导致的跨日错位。",
+        "事件溯源思路：交易与公司行为（拆股、派息、买入、卖出）作为不可变流水记录，持仓视图按时间序重放（FIFO 或加权平均成本）计算，改历史单据可重算派生数据；敏感性分析校验除零与 WACC ≤ g 的边界。"
+      ],
+      "bonusPoints": [
+        "补充估值模型的工程化处理：将假设参数与计算逻辑抽成纯函数，方便写单元测试覆盖极端输入与矩阵边界。"
+      ]
+    },
+    {
+      "id": "Q-RES-07",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "backend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 多市场电商 Web（英文版）",
+      "codeRef": "Redis 缓存与后端接口集成",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Redis",
+        "缓存一致性",
+        "击穿穿透雪崩",
+        "高并发"
+      ],
+      "question": "你在英文简历中提到了参与 Redis 和 API 集成相关的后端任务。如果在电商首页 Feed 或门店/商品信息查询场景里引入 Redis 缓存，你会重点防范哪些经典问题，以及如何处理缓存与数据库的数据一致性？",
+      "followUps": [
+        "请具体区分“缓存穿透、缓存击穿、缓存雪崩”三种现象，并分别给出最务实的工程解法。",
+        "更新商品价格或门店营业状态时，应该用“先删缓存再改库”还是“先改库再删缓存”？如果删缓存失败了怎么办？"
+      ],
+      "codeFindings": "注意：英文简历写了 Redis + API integration，但中文简历未提及。面试前务必统一两份简历的真实技术口径，并准备好自己亲自处理过的 1 个具体 Redis 场景（TTL、Key 设计、序列化等）。",
+      "answerPoints": [
+        "三防策略：穿透（参数校验 + 空值短 TTL / 布隆过滤器）；击穿（热点 Key 互斥锁重建 / 逻辑过期）；雪崩（TTL 加随机抖动 + 多级缓存 + 熔断降级 + 高可用集群）。",
+        "一致性策略：经典 Cache-Aside 推荐“先更新数据库，再删除缓存”（而非更新缓存），配合合理 TTL 兜底；若删缓存失败可经消息队列/重试补偿，强一致场景可借助 Binlog/CDC 异步失效。",
+        "Key 规范：统一命名空间（如 env:service:entity:id:locale），防止大 Key（big key）与无过期时间导致的内存膨胀。"
+      ],
+      "bonusPoints": [
+        "能补充说明自己实际负责的 Redis 任务边界（真实诚恳，避免夸大后被深挖集群分片细节时卡壳）。"
+      ]
+    },
+    {
+      "id": "Q-RES-08",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "system",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 多市场电商 Web（中文版）",
+      "codeRef": "GitLab CI 自动打版本与发版审批",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "CI/CD",
+        "GitLab CI",
+        "发版规范",
+        "回滚"
+      ],
+      "question": "你曾编写 GitLab CI 脚本实现自动打版本号并在发版后同步通知群聊审批。能讲讲这个 CI/CD 流水线的完整阶段设计吗？如果线上发布后发现严重故障，你的回滚机制是什么？",
+      "followUps": [
+        "自动打版本号（Tag / SemVer）时，如何避免并发合入导致版本号冲突，以及如何避免 CI 自己提交 version bump 又触发死循环流水线？",
+        "前端 Next.js 应用发版后，老用户浏览器里还缓存着旧的 JS/HTML，可能会出现 chunk 404，你们是怎么规避的？"
+      ],
+      "codeFindings": "这是非常加分的工程效率亮点！中文简历有写，英文简历目前没有——建议在英文版中也简洁补上 CI/CD 自动化成果。",
+      "answerPoints": [
+        "流水线阶段：Lint/TypeCheck → Unit Test → Build 产物校验 → 自动计算并打 SemVer Tag（基于 Conventional Commits 或分支策略）→ 部署预发/灰度 → 群聊 Webhook 通知人工审批 → 放量生产。",
+        "避坑细节：提交信息附带 [skip ci] 或规则排除 bot 提交防无限触发；对 tag 生成阶段加 resource_group 串行化防止并发冲突。",
+        "回滚与静态资源：基于不可变镜像/版本化制品目录快速切回上一版本；静态 chunk 带 content hash 且保留旧版本静态资源一段窗口期，并在客户端捕获 ChunkLoadError 引导无痛刷新。"
+      ],
+      "bonusPoints": [
+        "补充：发版通知里带上变更摘要、Commit diff 链接、负责人与一键回滚入口。"
+      ]
+    },
+    {
+      "id": "Q-RES-09",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "system",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 双项目技术演进",
+      "codeRef": "MongoDB (ImageArt) vs PostgreSQL (stockJanus)",
+      "githubUrl": "https://github.com/yxyzds/imageArtBE",
+      "tags": [
+        "数据库选型",
+        "MongoDB",
+        "PostgreSQL",
+        "架构权衡"
+      ],
+      "question": "你在两个自研项目里分别用了 MongoDB（ImageArt）和 PostgreSQL（stockJanus）。如果现在让你重新设计 ImageArt（包含用户、积分流水、支付订单、异步生图任务），你会继续选 MongoDB 还是换成 PostgreSQL？为什么？",
+      "followUps": [
+        "文档型数据库和关系型数据库在“强事务账务（订单/积分）”与“灵活半结构化数据（动态风格配置/模型参数）”上各自有什么优劣？",
+        "如果一个系统已经运行在 MongoDB 上，未来业务要求更强的报表统计和财务对账能力，你会怎么做低风险演进？"
+      ],
+      "codeFindings": "这是一个把你两个核心全栈项目串联起来的绝佳架构题：ImageArt 的积分与支付强一致需求其实非常适合 PostgreSQL，而动态 prompt/风格树配置又很适合 JSONB。",
+      "answerPoints": [
+        "务实结论：重做 ImageArt 会优先选 PostgreSQL——因为用户积分、订单、退款流水天然需要强事务、CHECK 约束、外键与可靠的对账查询；而不同 AI 模型的灵活参数完全可以放进 PG 的 JSONB 字段兼顾灵活性。",
+        "MongoDB 适用场景：快速原型迭代、数据结构高度多变、写多读少且关联查询少的事件/日志/内容文档。",
+        "演进路径：先引入不可变流水表和校验，若真需迁移，可采用双写 → 历史数据回填 → 灰度对比读校验 → 切主读 → 下线旧库的渐进方案。"
+      ],
+      "bonusPoints": [
+        "结合你在 imageArtBE 里发现的事务未透传 session 教训，用亲身实践论证为什么关系型数据库的事务与约束对个人/小团队更不容易踩坑。"
+      ]
+    },
+    {
+      "id": "Q-RES-10",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "behavioral",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 创业经历到重返团队",
+      "codeRef": "Founder / Full Stack → 团队研发岗位",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "行为面",
+        "创业复盘",
+        "求职动机",
+        "团队协作"
+      ],
+      "question": "你在 2024–2026 年作为创始人兼全栈工程师做了两个产品。现在为什么选择回到公司加入团队？从独立做产品到在多人协作团队里工作，你会怎么调整自己的角色和预期？",
+      "followUps": [
+        "你做的 ImageArt 和 stockJanus 分别达到了什么实际业务或用户结果？回看这段创业经历，你觉得最大的收获和最遗憾的判断失误是什么？",
+        "面试官有时会担心有过创业经历的候选人稳定性不足或习惯单打独斗，你怎么回应这个顾虑？"
+      ],
+      "codeFindings": "这是你简历上最高概率被问到的职业题！切忌只说“项目没做成/缺钱”，重点要落在“我验证了什么能力、收获了产品与端到端闭环思维、为什么现在渴望更大规模工程平台与团队协作”。",
+      "answerPoints": [
+        "正向叙事：坦诚交代产品进展与商业化/流量瓶颈（客观复盘而非甩锅），明确表达自己在独立 0→1 阶段补齐了全栈、支付、部署与用户视角，但现在更希望投入有规模化用户、复杂工程挑战和专业分工的团队中深耕。",
+        "打消顾虑：强调过往也有大厂多人协作与跨国团队交付经验（遵循规范、Code Review、接受分工），加入后目标是长期稳定贡献而不是短期过渡。",
+        "量化事实：提前准备真实数据（如上线周期、用户数/付费人数、转化率、成本控制或开源/技术收获）。"
+      ],
+      "bonusPoints": [
+        "主动点出“在团队里我会把创业培养的 Owner 意识和成本意识带过来，同时尊重既有架构决策与评审流程”。"
+      ]
+    },
+    {
+      "id": "Q-RES-11",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "behavioral",
+      "difficulty": "进阶",
+      "estimatedMinutes": 3,
+      "repo": "简历 · 经历连贯性与跨国协作",
+      "codeRef": "时间线空窗期 & 全英文跨团队沟通",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "行为面",
+        "空窗期",
+        "英文协作",
+        "沟通"
+      ],
+      "question": "我注意到你的履历在 2021.09–2022.06 和 2023.06–2024.03 各有一段约 9 个月的间隔期，这两段期间主要在做什么？另外请分享一次你在全英文跨国团队中解决分歧或推进依赖协作的例子。",
+      "followUps": [
+        "如果面试官直接用英文追问：“Walk me through a challenging cross-team collaboration in your previous regional team.”，你能否用 90 秒流畅讲完？"
+      ],
+      "codeFindings": "空窗期并不可怕，可怕的是临场含糊或情绪化。提前准备好各 2~3 句坦诚、自信、有产出的回答即可；同时利用好你英语可作为工作语言的优势。",
+      "answerPoints": [
+        "空窗期回应原则：简短、诚实、聚焦当下（例如休息调整/筹备出国或求职/技术转型学习/准备创业验证），最后自然衔接回到“我为此做好了什么准备，为什么现在状态最好”。",
+        "英文协作故事（准备中英双版）：选一个具体场景（如与后端/设计/国家运营对齐 i18n 文案或接口字段差异），突出异步文档沟通、对齐验收标准、用数据/Demo 消除误解并按时交付。"
+      ],
+      "bonusPoints": [
+        "建议把英文回答写在本题草稿里，大声计时练 2~3 遍。"
+      ]
+    },
+    {
+      "id": "Q-RES-12",
+      "sessionId": "S-20261226-03",
+      "createdAt": "2026-12-26",
+      "category": "behavioral",
+      "difficulty": "基础",
+      "estimatedMinutes": 3,
+      "repo": "简历 · 规范推动与成果量化",
+      "codeRef": "接口定义 / 甘特图 / 交互优化",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "行为面",
+        "STAR",
+        "影响力",
+        "量化指标"
+      ],
+      "question": "你在过往经历中提到“推动团队开发规范的改进（接口定义、项目甘特图、交互优化）”。当时团队具体遇到了什么痛点？你是怎么说服同事一起落地的，最后怎么证明改进有效？",
+      "followUps": [
+        "在没有正式管理头衔的情况下，如果资深同事觉得写规范或填甘特图是在增加工作负担，你会怎么沟通和降低落地成本？"
+      ],
+      "codeFindings": "简历目前偏职责描述，缺少量化数字。面试中把每个项目都补上“痛点 → 行动 → 前后对比指标”（即使只是“联调返工次数明显下降 / 发版耗时从 X 降到 Y 分钟”），说服力会大幅提升。",
+      "answerPoints": [
+        "痛点具象化：比如前后端联调频繁改字段、排期不透明导致延期、重复交互细节来回返工。",
+        "推进策略：不搞一刀切行政命令，而是先在自己负责的模块做样板（如输出轻量接口模板/Mock 约定/自动化工具），证明能替大家省时间后再推广。",
+        "量化结果：准备具体指标（联调周期缩短比例、Bug 率、需求准时率、发版人工操作时间节省等）。"
+      ],
+      "bonusPoints": [
+        "顺手检查中英文简历一致性：统一补齐 i18n、GitLab CI、Redis 等亮点并修正英文版细微排版（如 `stockJanus: :`、`crossdevice`）。"
+      ]
     }
   ],
-  "builtAt": "2026-12-26T15:45:12.064Z"
+  "builtAt": "2026-12-26T16:24:09.149Z"
 };

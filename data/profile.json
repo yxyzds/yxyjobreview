@@ -1,9 +1,9 @@
 {
   "candidate": {
-    "name": "待补充（发送简历后自动更新）",
-    "targetRole": "待补充（发送目标岗位 JD 后自动定制）",
+    "name": "已导入（公开仓库已脱敏）",
+    "targetRole": "全栈 / 前端工程师（待补充目标 JD）",
     "targetLevel": "待补充",
-    "resumeStatus": "pending",
+    "resumeStatus": "ready",
     "jdStatus": "pending",
     "updatedAt": "2026-12-26"
   },
@@ -11,7 +11,17 @@
     {
       "name": "yxyzds/imageArtBE",
       "role": "后端服务",
-      "stack": ["Node.js", "Express 5", "MongoDB", "Mongoose", "AWS S3", "Tencent COS", "WeChat Pay", "wx-server-sdk", "Docker"],
+      "stack": [
+        "Node.js",
+        "Express 5",
+        "MongoDB",
+        "Mongoose",
+        "AWS S3",
+        "Tencent COS",
+        "WeChat Pay",
+        "wx-server-sdk",
+        "Docker"
+      ],
       "url": "https://github.com/yxyzds/imageArtBE",
       "status": "analyzed",
       "summary": "AI 图像生成/重绘微信小程序后端（chatimagebe），覆盖用户积分、异步生图回调、Flux 图像编辑、微信支付、文件上传、风格与动态配置。"
@@ -19,25 +29,70 @@
     {
       "name": "yxyzds/imageFE-wx",
       "role": "小程序前端",
-      "stack": ["WeChat MiniProgram", "TypeScript", "SCSS", "TDesign MiniProgram", "CloudBase callContainer"],
+      "stack": [
+        "WeChat MiniProgram",
+        "TypeScript",
+        "SCSS",
+        "TDesign MiniProgram",
+        "CloudBase callContainer"
+      ],
       "url": "https://github.com/yxyzds/imageFE-wx",
       "status": "analyzed",
       "summary": "悬岛AI画坊微信小程序客户端，采用主包+任务分包架构、自定义 TabBar、双环境请求适配、风格重绘与文生图交互流程。"
     }
   ],
   "pendingInputs": [
-    "个人简历（Markdown / 文本 / 文件）",
-    "目标岗位名称与 JD 描述",
-    "其他需要纳入出题范围的 GitHub 仓库链接"
+    "目标岗位名称、职级与 JD 描述",
+    "其他想纳入源码深挖的 GitHub 仓库链接（如 stockJanus）"
   ],
   "categories": [
-    { "id": "backend", "label": "后端与 Node.js", "short": "Node.js", "description": "Express 中间件、错误处理、架构抽象与服务工程化" },
-    { "id": "database", "label": "数据库与一致性", "short": "数据库", "description": "MongoDB 事务、并发竞态、原子更新、索引与分页" },
-    { "id": "payment", "label": "支付与安全", "short": "支付安全", "description": "微信支付回调验签、幂等防重入、密钥与上传安全" },
-    { "id": "async", "label": "异步任务与云存储", "short": "异步存储", "description": "AI 生图回调状态机、重试退避、临时链接转存 COS" },
-    { "id": "miniprogram", "label": "微信小程序与 TS", "short": "小程序/TS", "description": "启动生命周期、云托管双环境调用、分包与类型安全" },
-    { "id": "frontend", "label": "前端架构与性能", "short": "前端体验", "description": "图片加载状态、对比交互、异常处理与渲染优化" },
-    { "id": "system", "label": "系统设计与工程化", "short": "系统设计", "description": "高并发演进、可扩展队列、动态配置与灰度发布" },
-    { "id": "behavioral", "label": "项目复盘与行为面", "short": "行为复盘", "description": "STAR 叙事、关键权衡、故障排查与复盘反思" }
+    {
+      "id": "backend",
+      "label": "后端与 Node.js",
+      "short": "Node.js",
+      "description": "Express 中间件、错误处理、架构抽象与服务工程化"
+    },
+    {
+      "id": "database",
+      "label": "数据库与一致性",
+      "short": "数据库",
+      "description": "MongoDB 事务、并发竞态、原子更新、索引与分页"
+    },
+    {
+      "id": "payment",
+      "label": "支付与安全",
+      "short": "支付安全",
+      "description": "微信支付回调验签、幂等防重入、密钥与上传安全"
+    },
+    {
+      "id": "async",
+      "label": "异步任务与云存储",
+      "short": "异步存储",
+      "description": "AI 生图回调状态机、重试退避、临时链接转存 COS"
+    },
+    {
+      "id": "miniprogram",
+      "label": "微信小程序与 TS",
+      "short": "小程序/TS",
+      "description": "启动生命周期、云托管双环境调用、分包与类型安全"
+    },
+    {
+      "id": "frontend",
+      "label": "前端架构与性能",
+      "short": "前端体验",
+      "description": "图片加载状态、对比交互、异常处理与渲染优化"
+    },
+    {
+      "id": "system",
+      "label": "系统设计与工程化",
+      "short": "系统设计",
+      "description": "高并发演进、可扩展队列、动态配置与灰度发布"
+    },
+    {
+      "id": "behavioral",
+      "label": "项目复盘与行为面",
+      "short": "行为复盘",
+      "description": "STAR 叙事、关键权衡、故障排查与复盘反思"
+    }
   ]
 }

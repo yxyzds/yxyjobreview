@@ -5,7 +5,12 @@
     "title": "imageArtBE 后端核心、事务一致性与支付安全深挖",
     "phase": "代码初筛 · 第 1 场",
     "source": "基于 yxyzds/imageArtBE 源码分析生成",
-    "focusCategories": ["database", "payment", "async", "backend"],
+    "focusCategories": [
+      "database",
+      "payment",
+      "async",
+      "backend"
+    ],
     "estimatedMinutes": 45,
     "summary": "围绕真实后端代码中的 MongoDB 事务边界、积分并发竞态、微信支付回调幂等、Flux 异步任务回调与 Express 中间件设计展开压力追问。",
     "questionIds": [
@@ -26,7 +31,12 @@
     "title": "imageFE-wx 小程序架构、全链路设计与项目复盘",
     "phase": "代码初筛 · 第 2 场",
     "source": "基于 yxyzds/imageFE-wx 与双端协同源码分析生成",
-    "focusCategories": ["miniprogram", "frontend", "system", "behavioral"],
+    "focusCategories": [
+      "miniprogram",
+      "frontend",
+      "system",
+      "behavioral"
+    ],
     "estimatedMinutes": 35,
     "summary": "聚焦小程序冷启动初始化竞态、云托管双环境请求封装、分包性能优化、全链路高可用演进、动态配置与 STAR 项目复盘。",
     "questionIds": [
@@ -37,6 +47,36 @@
       "Q-SYS-01",
       "Q-SYS-02",
       "Q-BH-01"
+    ]
+  },
+  {
+    "id": "S-20261226-03",
+    "date": "2026-12-26",
+    "title": "简历深挖：Next.js SSR、B 端架构、PostgreSQL 全栈与职业复盘",
+    "phase": "简历深挖 · 第 3 场",
+    "source": "基于中英文简历经历定制（已脱敏）",
+    "focusCategories": [
+      "frontend",
+      "backend",
+      "database",
+      "system",
+      "behavioral"
+    ],
+    "estimatedMinutes": 50,
+    "summary": "覆盖多市场电商 Next.js SSR + React Query 缓存、i18n 与响应式、复杂 B 端 Vue/AngularJS、stockJanus 的 Hono + PostgreSQL + Drizzle、Redis、GitLab CI 发布规范、创业到重返团队与空窗期表达。",
+    "questionIds": [
+      "Q-RES-01",
+      "Q-RES-02",
+      "Q-RES-03",
+      "Q-RES-04",
+      "Q-RES-05",
+      "Q-RES-06",
+      "Q-RES-07",
+      "Q-RES-08",
+      "Q-RES-09",
+      "Q-RES-10",
+      "Q-RES-11",
+      "Q-RES-12"
     ]
   }
 ]
