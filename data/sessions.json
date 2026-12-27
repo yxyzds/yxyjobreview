@@ -104,5 +104,33 @@
       "Q-SJ-07",
       "Q-SJ-08"
     ]
+  },
+  {
+    "id": "S-20261227-01",
+    "date": "2026-12-27",
+    "title": "面试官视角：三大核心项目开场深挖与代码外场景追问",
+    "phase": "项目专场 · 第 5 场",
+    "source": "模拟面试官视角（含代码定位与架构扩展题）",
+    "focusCategories": [
+      "frontend",
+      "async",
+      "payment",
+      "miniprogram",
+      "database",
+      "system"
+    ],
+    "estimatedMinutes": 55,
+    "summary": "以刚拿到简历的面试官视角，依次围绕多市场电商 Web、ImageArt 与 stockJanus 三大项目展开实战提问与追问，答案均标注代码位置（含仓库外系统设计与产品权衡题）。",
+    "questionIds": [
+      "Q-PRJ-01",
+      "Q-PRJ-02",
+      "Q-PRJ-03",
+      "Q-PRJ-04",
+      "Q-PRJ-05",
+      "Q-PRJ-06",
+      "Q-PRJ-07",
+      "Q-PRJ-08",
+      "Q-PRJ-09"
+    ]
   }
 ]

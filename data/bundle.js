@@ -221,6 +221,34 @@ window.__INTERVIEW_DATA__ = {
         "Q-SJ-07",
         "Q-SJ-08"
       ]
+    },
+    {
+      "id": "S-20261227-01",
+      "date": "2026-12-27",
+      "title": "面试官视角：三大核心项目开场深挖与代码外场景追问",
+      "phase": "项目专场 · 第 5 场",
+      "source": "模拟面试官视角（含代码定位与架构扩展题）",
+      "focusCategories": [
+        "frontend",
+        "async",
+        "payment",
+        "miniprogram",
+        "database",
+        "system"
+      ],
+      "estimatedMinutes": 55,
+      "summary": "以刚拿到简历的面试官视角，依次围绕多市场电商 Web、ImageArt 与 stockJanus 三大项目展开实战提问与追问，答案均标注代码位置（含仓库外系统设计与产品权衡题）。",
+      "questionIds": [
+        "Q-PRJ-01",
+        "Q-PRJ-02",
+        "Q-PRJ-03",
+        "Q-PRJ-04",
+        "Q-PRJ-05",
+        "Q-PRJ-06",
+        "Q-PRJ-07",
+        "Q-PRJ-08",
+        "Q-PRJ-09"
+      ]
     }
   ],
   "questions": [
@@ -1368,7 +1396,284 @@ window.__INTERVIEW_DATA__ = {
       "bonusPoints": [
         "面试收尾时主动展示“我不仅能写功能，还会主动复盘旧代码里的技术债并在新项目里系统性地解决它”。"
       ]
+    },
+    {
+      "id": "Q-PRJ-01",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "frontend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "无开源仓库（基于简历与业务链路）",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "项目开场",
+        "Next.js",
+        "React Query",
+        "职责边界"
+      ],
+      "question": "看你简历上参与了东南亚多市场杂货配送 Web 的开发与上线。能用 2～3 分钟告诉我，从选址、首页 Feed、门店浏览到下单这条链路里，哪一块是你亲手从头做到尾的？当时最棘手的技术问题是什么？",
+      "followUps": [
+        "用户切换配送地址时，如何保证 React Query 不会把旧地址门店的 Feed 或价格短暂闪到新页面上？同时怎么避免无意义的重复请求？",
+        "在全英文跨国协作里，遇到过最难推进的一次需求变更或接口分歧是什么？你怎么拍板和收尾的？"
+      ],
+      "codeFindings": "本题无对应个人仓库，面试官主要听三件事：① 你真正 Ownership 的边界；② 你对 Next.js SSR + React Query 数据流的理解深度；③ 有没有真实的数据/指标支撑。",
+      "answerPoints": [
+        "先划清边界：明确说出自己独立负责的模块（如首页 Feed/门店列表 SSR 页面 + i18n 配置落地 + CI 发版脚本），避免把整个团队的平台说成自己做的。",
+        "切换地址防闪烁：queryKey 必须包含 market + locale + storeId/geohash；开启 AbortSignal 取消在途旧请求，并用 keepPreviousData/占位骨架做明确过渡态（价格变更时谨慎保留旧价格防误导）。",
+        "协作闭环：举具体一次对齐 API 字段/多语言文案/上线窗口的实例，突出异步文档、明确验收标准与风险预警。"
+      ],
+      "bonusPoints": [
+        "提前准备 1 个真实数字（如参与覆盖国家数、发版耗时下降、首屏指标改善或缺陷数减少）。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-02",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "system",
+      "difficulty": "深挖",
+      "estimatedMinutes": 6,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "代码外场景题（大促高并发与缓存）",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "高并发",
+        "SSR降级",
+        "CDN缓存",
+        "Redis击穿"
+      ],
+      "question": "（代码外场景题）假设明天东南亚几个国家同时搞午夜免运费大促，Web 端首页流量瞬间涨了 20 倍，监控看到 Next.js SSR 节点 CPU 打满、接口延迟飙升。你会按什么顺序止血和做长线优化？",
+      "followUps": [
+        "哪些内容可以放进 CDN 边缘缓存或 ISR，哪些（比如购物车、实时库存、会员价）绝对不能共享缓存？怎么防缓存串用户？",
+        "如果某热门商圈的门店列表 Redis Key 正好在大促零点失效引发缓存击穿，你的兜底策略是什么？"
+      ],
+      "codeFindings": "这是大厂面试官看到“Next.js SSR + 电商 Feed + Redis”后最喜欢抛的开放场景题，考察先止血后治理的线上应急思维。",
+      "answerPoints": [
+        "紧急止血（分钟级）：1) 对公开首页/品类页开启 CDN s-maxage + stale-while-revalidate 削峰；2) 关闭非核心实时模块（推荐个性化/副 banner）；3) 网关按国家/路由限流保护下游库存与下单核心链路；4) 快速扩容无状态 SSR 副本。",
+        "缓存分层：按 market/locale/city 维度缓存公开 SSR HTML 与静态 Feed，严禁把 Cookie/Set-Cookie 或用户私密态放进共享 CDN 缓存；动态库存与实时价格走客户端二次校验。",
+        "防击穿：热点 Key 采用互斥锁重建 / 逻辑过期后台异步刷新 / TTL 加随机抖动，并准备静态兜底页。"
+      ],
+      "bonusPoints": [
+        "明确说出监控指标优先级：先看核心下单转化率、错误率（5xx）和 P99 延迟，再优化次要展示模块。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-03",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "frontend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "代码外场景题（性能指标与灰度监测）",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Core Web Vitals",
+        "性能优化",
+        "灰度监控",
+        "CI/CD"
+      ],
+      "question": "（代码外场景题）东南亚不少用户使用中低端 Android 机和弱网。如果业务方反馈手机 Web 站“打开慢、画面老是跳动”，你会用哪些指标去定位，并按性价比怎么排优化优先级？",
+      "followUps": [
+        "结合你写的 GitLab CI 自动打版本流程，发版后怎么最快发现“某个小语种市场文案漏翻或页面白屏了”？"
+      ],
+      "codeFindings": "重点考察从现象 → RUM 指标 → 定位根因 → 可验证收益的闭环思路。",
+      "answerPoints": [
+        "指标拆解：用 Core Web Vitals 定位——LCP 慢看首屏图片体积/SSR TTFB/阻塞 JS；CLS 跳动看图片和广告位是否预留 width/height 或 aspect-ratio、字体替换闪烁；INP 卡顿看长任务和水合（Hydration）开销。",
+        "高性价比优化：首屏大图优先预加载 + WebP/AVIF 自适应尺寸；非首屏模块懒加载/动态 import；压缩客户端 bundle；SSR 减少串行瀑布流请求（Promise.all）。",
+        "发版防漏：CI 阶段自动校验所有语言包 Key 完整性与空值；上线后结合按 country/locale 维度的 Sentry/前端错误率和关键页面烟雾巡检（Synthetics），配合一键回滚。"
+      ],
+      "bonusPoints": [
+        "提到用真实用户监测（RUM）分设备档次和网络类型（4G/3G）看 P75，而不是只看开发机 Lighthouse 分数。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-04",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "async",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "yxyzds/imageArtBE",
+      "codeRef": "controllers/imageApiController.js:65-85",
+      "githubUrl": "https://github.com/yxyzds/imageArtBE/blob/main/controllers/imageApiController.js#L65-L85",
+      "tags": [
+        "竞态条件",
+        "异步任务",
+        "先落库再响应",
+        "错误处理"
+      ],
+      "question": "我看了你 ImageArt 后端的 imageApiController.js，在调用外部生图接口拿到 taskId 后，第 67 行你先执行了 res.json(...) 把成功响应返回给前端，第 75 行才去 await TaskRecord.create(...) 写数据库。这里会出什么线上事故？",
+      "followUps": [
+        "如果客户端拿到 taskId 后立刻查询状态，或者第三方 callback 秒回，而此时 MongoDB 还没写入任务记录，整个流程会怎么失败？",
+        "如果第 75 行写库抛异常了，客户端已经收到了 200 success，而且积分也被扣了，你怎么设计才能让“扣积分、创建任务、调外部 API”真正可靠？"
+      ],
+      "codeFindings": "真实代码位置：controllers/imageApiController.js 第 65-85 行。先返回 HTTP 响应（L67/L72）再 await TaskRecord.create（L75），不仅存在时序竞态，而且 L75 失败时会触发 ERR_HTTP_HEADERS_SENT 并留下“扣了积分但无记录”的孤儿任务。",
+      "answerPoints": [
+        "精准定位：响应发出后 DB 未落盘会造成两条竞态——前端查详情 404、外部回调找不到 taskRecord 而丢结果；此外 L68 失败分支也照样执行了 L75 创建 GENERATING 记录，导致状态语义错乱！",
+        "修复顺序：正确时序是先原子预扣积分并创建本地 TaskRecord（INIT/SUBMITTING），再调上游生图 API，拿到 taskId 后更新任务为 GENERATING，最后才 return res.json(...)。",
+        "异常兜底：上游失败或 DB 更新失败时通过补偿流程把积分退回并标记任务 CREATE_TASK_FAILED；切忌在 res.json 发送后再做关键业务写入或抛错。"
+      ],
+      "bonusPoints": [
+        "顺手指出第 26-35 行 checkUserCredits 与 deductCredit 分两步也存在并发竞态，应合并为一条原子 findOneAndUpdate。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-05",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "payment",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "yxyzds/imageArtBE",
+      "codeRef": "controllers/payController.js:242-270",
+      "githubUrl": "https://github.com/yxyzds/imageArtBE/blob/main/controllers/payController.js#L242-L270",
+      "tags": [
+        "微信支付",
+        "资损防范",
+        "回调重试",
+        "对账任务"
+      ],
+      "question": "你在支付回调 payController.js 的 catch 块里写了注释：“即使更新失败，也返回成功给微信，避免重复通知”（第 267 行）。站在工程和资金安全角度，这个取舍合理吗？如果让你重新设计，连同代码里目前没有的“掉单对账”怎么做？",
+      "followUps": [
+        "如果 MongoDB 在那一秒刚好网络抖动导致加积分失败，直接返 SUCCESS 会造成什么最严重的后果？正确做法是什么？",
+        "（代码外扩展题）如果微信回调丢包了，或者用户付完钱直接关掉小程序，你如何设计一个主动查单对账的定时任务来兜底？"
+      ],
+      "codeFindings": "真实代码位置：controllers/payController.js 第 242-270 行。第 265-270 行在 catch 内吞掉异常并返回 SUCCESS，会导致“微信不再重推 → 用户实付但永久未到账”；第 243 行判重也未做原子条件更新，且未校验 total_fee 与订单金额一致。",
+      "answerPoints": [
+        "核心原则：支付回调只有在“订单置为 PAID + 增加积分”事务真正提交成功后才返回 SUCCESS；失败时必须返回 FAIL（或 5xx）让微信按阶梯策略重推，前提是我们的回调逻辑本身必须幂等（重复收到不会双发积分）。",
+        "幂等改造：使用 findOneAndUpdate({ outTradeNo, status: { $in: [\"PENDING\",\"WAITING_PAYMENT\"] } }, ...) 与积分入账绑定同一事务，并核对 total_fee === order.totalFee。",
+        "掉单对账（代码外）：增加定时 Job 扫描创建超过 1~5 分钟且仍为 WAITING_PAYMENT 的订单，主动调微信查单 API（orderquery），确认已支付则走同一套幂等入账函数，并告警人工关注异常差异。"
+      ],
+      "bonusPoints": [
+        "区分两类失败：永久性业务异常（如订单不存在、金额不符）应记录高危告警并人工介入，瞬时 DB/网络异常必须让上游重试。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-06",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "miniprogram",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "yxyzds/imageFE-wx",
+      "codeRef": "utils/request.ts:11,113-118 & app.ts:12-31",
+      "githubUrl": "https://github.com/yxyzds/imageFE-wx/blob/main/miniprogram/utils/request.ts#L108-L119",
+      "tags": [
+        "环境隔离",
+        "冷启动",
+        "防刷风控",
+        "内容安全"
+      ],
+      "question": "看你的小程序请求封装 request.ts：第 113 行只判断了 envVersion === \"develop\" 走本地，其他环境全走生产云托管；而且第 11 行还留了本地 mock openid。上线运营后，你在环境隔离和“代码外防滥用/风控”上怎么加固？",
+      "followUps": [
+        "另外在 app.ts:12-31 和 stylization.ts:4-19 中，初始化配置是异步拉取的但页面在顶层就解构 globalData，怎么改成绝对不崩的写法？",
+        "（代码外扩展题）AI 生图是按次付费调用外部 API 的：如果有人拿脚本高并发刷你的免费/付费接口把上游预算烧穿，你会在哪几层设防？"
+      ],
+      "codeFindings": "真实代码位置：imageFE-wx/miniprogram/utils/request.ts 第 11 行（mock openid）和第 113-118 行（trial 体验版与 release 共用 prod 云环境）；app.ts 第 12-31 行与 stylization.ts 第 4-19 行。",
+      "answerPoints": [
+        "环境隔离：显式区分 develop / trial / release 三套云托管环境与数据库，mock openid 仅通过构建配置或本地环境变量注入且禁止打入生产包。",
+        "冷启动修复：把配置拉取抽成全局 Promise 单例（带本地 Storage 缓存兜底默认值），页面在 onLoad/attached 内 await ready() 后再 setData。",
+        "防刷风控（代码外）：1) 用户级+IP级限流与并发锁（同一用户同时只允许 N 个生成中任务）；2) 每日免费额度上限 + 上游 API 日预算硬熔断告警；3) 输入 Prompt 与上传图片接入微信内容安全审核（msgSecCheck/mediaCheckAsync）防违规封号。"
+      ],
+      "bonusPoints": [
+        "补充说明：敏感/付费接口严禁仅靠前端按钮 disabled 防连击，必须靠后端幂等键与速率限制。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-07",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "async",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "stockJanus（私有）",
+      "codeRef": "apps/api/src/market/session-close.ts:14-79",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Singleflight",
+        "多级缓存",
+        "PostgreSQL",
+        "并发合并"
+      ],
+      "question": "你在 stockJanus 的 session-close.ts 里做了进程内 Map 缓存、inflight 请求合并（Singleflight），再加 PostgreSQL 的 quote_cache 持久化。这个三级缓存设计得很干净！我想问两个细节：第 56-75 行写入数据库时为什么 onConflictDoUpdate 故意没更新 price 字段？以及以后扩容到多实例怎么办？",
+      "followUps": [
+        "为什么引入 inflight Map（第 15 行）在 50 个用户同时打开 AAPL 页面时非常关键？如果这个 Promise reject 了，不清理 inflight 会出什么事？",
+        "（代码外扩展题）当 API 水平扩展到 3 个以上容器副本时，进程内 Map 和 inflight 失效范围变了，你会怎么演进？"
+      ],
+      "codeFindings": "代码位置：apps/api/src/market/session-close.ts 第 14-15 行（cache/inflight）、第 34-54 行（readPersisted）、第 56-79 行（writePersisted）。insert 写入初始 price，conflict update 仅更新 sessionDate 和 sessionClose，避免用昨日收盘价覆盖掉已缓存的盘中实时价。",
+      "answerPoints": [
+        "解释 upsert 细节：quote_cache 同时服务实时价（price）与最近完成交易日收盘价（sessionClose）；首次无行时必须填必填列 price，但若行已存在，仅更新 sessionDate/sessionClose，防止拿昨收覆盖更新鲜的盘中价格。",
+        "解释 Singleflight：同一 (ticker, sessionDate) 并发回源时共享同一个 Promise，避免打爆 Yahoo Finance 限流；必须放在 finally 中 inflight.delete(key)，否则单次失败会导致后续请求永远卡在失败 Promise 上。",
+        "多实例演进：引入 Redis 作为共享 L2 缓存 + 分布式锁（或短 TTL coalescing），同时保留极短 TTL 的进程内 L1 缓存抗热点，避免盲目上复杂分布式方案。"
+      ],
+      "bonusPoints": [
+        "补充说明：缓存键拼接了 lastCompletedSessionDate(now)，天然做到按美股交易日自动失效，无需手动 cron 清理。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-08",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "database",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "stockJanus（私有）",
+      "codeRef": "dcf-sensitivity-table.tsx:30-67 & dcf.ts:80-86",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "前端交互",
+        "DCF边界",
+        "分享链接设计",
+        "权限隔离"
+      ],
+      "question": "看你 DCF 敏感性矩阵组件 dcf-sensitivity-table.tsx，支持用户任意切换横纵两个假设轴；而底层 calcDcfBridge 在 wacc <= termGrowth 时返回了全 0。这里在交互和异常展示上你怎么防误导？另外（代码外），如果要加“一键分享只读估值卡片链接”，你会怎么设计？",
+      "followUps": [
+        "在 dcf-sensitivity-table.tsx 里，如果用户把行轴选成和当前列轴相同的字段（例如都选 wacc），你的代码是怎么防撞轴的？",
+        "（代码外扩展题）做“公开只读分享链接”时，怎么确保别人只能看到冻结快照，既看不到你的私有交易记录，也不能猜 ID 枚举其他用户的模型？"
+      ],
+      "codeFindings": "代码位置：apps/web/src/components/valuation/dcf-sensitivity-table.tsx 第 49-67 行（safeRow/safeCol 与 pickRow/pickCol 防撞轴）；packages/shared/src/valuation/dcf.ts 第 80-86 行（wacc <= termGrowth 返回 0）；apps/api/src/db/schema.ts 第 76-99 行（估值模型与快照）。",
+      "answerPoints": [
+        "防撞轴与语义化空态：选轴时自动把另一轴切换到备选字段；对于 wacc <= termGrowth 这类数学上发散的格子，业务返回值最好显式返回 null/invalid 原因而非 0（UI 显示 \"—\" 或提示「WACC 需高于永续增长率」），避免用户误以为估值真为 $0。",
+        "分享链接设计（代码外）：新建 shared_snapshots 表，生成不可猜测的高熵短 Token（nanoid/UUIDv4），仅复制公开非隐私的估值输入/输出快照（脱敏 userId、交易流水与笔记），支持随时撤销、过期时间与速率限制/noindex 防爬。"
+      ],
+      "bonusPoints": [
+        "顺手补充：用 useMemo 缓存矩阵计算，确保拖拽滑块时保持 60fps 流畅渲染。"
+      ]
+    },
+    {
+      "id": "Q-PRJ-09",
+      "sessionId": "S-20261227-01",
+      "createdAt": "2026-12-27",
+      "category": "system",
+      "difficulty": "进阶",
+      "estimatedMinutes": 5,
+      "repo": "stockJanus（私有）",
+      "codeRef": "ai-review-quota.ts:4-5,30-51（代码外演进题）",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "架构演进",
+        "计费配额",
+        "Stripe订阅",
+        "产品思维"
+      ],
+      "question": "（代码外综合题）你在 stockJanus 里目前把 AI 复盘和截图导入限额写死为每天 5 次（ai-review-quota.ts 第 4-5 行）。如果下个月突然来了 1 万名付费用户，要升级成“免费 / Pro / 按量包”三档订阅，而且要把 ImageArt 踩过的坑全部避开，你会怎么设计计费与最先重构哪 3 块？",
+      "followUps": [
+        "如果明天要接入 Stripe 订阅 Webhook，你从 ImageArt 微信支付里吸取的最重要 3 条教训是什么？",
+        "作为独立开发者，你会按什么标准判断“哪些现在就该重构，哪些可以先不碰”？"
+      ],
+      "codeFindings": "代码位置：apps/api/src/lib/ai-review-quota.ts 第 4-5 行（固定常量 5 次）、第 30-51 行（consumeAiReviewSlot / releaseAiReviewSlot 原子预扣与归还）。",
+      "answerPoints": [
+        "配额与计费演进：将硬编码常量升级为 entitlements/plans 配置（Free/Pro/Addon），引入不可变额度流水账本与幂等键；consumeSlot 返回实际预扣的 day（修复跨 UTC 午夜归还错日问题）；优先消耗有过期时间的月度订阅额度，再扣永久按量包。",
+        "迁移自 ImageArt 的 3 条支付铁律：1) Webhook 必须验签（timing-safe）+ 严格校验金额与币种；2) 入账事务成功后才返回 200（失败返非 2xx 让 Stripe 重推）；3) 配套主动对账任务与幂等 event_id 去重表。",
+        "重构优先级（务实顺序）：① 支付/配额账务与跨日租约可靠性；② 独立版本化 Migration 与多副本共享缓存（Redis）；③ AI 提取离线评测集与成本监控告警（按用户/模型统计 token 花费）。"
+      ],
+      "bonusPoints": [
+        "体现清晰的 ROI 思维：优先修资损/数据正确性/安全与核心成本项，避免过早拆微服务。"
+      ]
     }
   ],
-  "builtAt": "2026-12-26T17:02:22.268Z"
+  "builtAt": "2026-12-27T07:26:07.781Z"
 };
