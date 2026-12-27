@@ -249,6 +249,27 @@ window.__INTERVIEW_DATA__ = {
         "Q-PRJ-08",
         "Q-PRJ-09"
       ]
+    },
+    {
+      "id": "S-20261227-02",
+      "date": "2026-12-27",
+      "title": "多市场电商 Web 专项：Feed / Carousel / Cart / Checkout / Node.js BFF",
+      "phase": "专项深挖 · 第 6 场",
+      "source": "围绕首页 Feed、轮播、购物车、结算与 BFF 定制（已脱敏）",
+      "focusCategories": [
+        "frontend",
+        "backend",
+        "system"
+      ],
+      "estimatedMinutes": 30,
+      "summary": "聚焦多市场杂货配送 Web 中亲自负责的五大核心模块：Next.js 首页 Feed 数据流、Carousel 性能与手势交互、Cart 乐观更新与竞态、Checkout 价格权威与幂等下单、Node.js BFF 聚合裁剪与超时降级。",
+      "questionIds": [
+        "Q-GM-01",
+        "Q-GM-02",
+        "Q-GM-03",
+        "Q-GM-04",
+        "Q-GM-05"
+      ]
     }
   ],
   "questions": [
@@ -1673,7 +1694,165 @@ window.__INTERVIEW_DATA__ = {
       "bonusPoints": [
         "体现清晰的 ROI 思维：优先修资损/数据正确性/安全与核心成本项，避免过早拆微服务。"
       ]
+    },
+    {
+      "id": "Q-GM-01",
+      "sessionId": "S-20261227-02",
+      "createdAt": "2026-12-27",
+      "category": "frontend",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "首页 Feed · Next.js SSR + React Query",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Next.js",
+        "SSR",
+        "React Query",
+        "Feed",
+        "定位切换"
+      ],
+      "question": "多市场杂货配送首页 Feed 模块很多，而且强依赖用户的定位（经纬度）和国家/语言。你在 Next.js 里怎么决定哪些放 SSR、哪些放客户端拉取？切换地址后怎么避免旧门店 Feed 闪烁和重复请求？",
+      "followUps": [
+        "如果首页里某个非核心模块（比如猜你喜欢/推荐栏）下游接口突然变慢到 3 秒，怎么防止它拖垮整个首页的 SSR TTFB？",
+        "用户从 Feed 滑到很下面，点进门店详情后再返回首页，怎么保持滚动位置和已有 Feed 数据不重新闪屏？"
+      ],
+      "codeFindings": "面试官考察点：能否清晰划分 SSR 与客户端职责边界，以及多维度缓存键（market/locale/geohash/storeId）与竞态取消的工程意识。",
+      "answerPoints": [
+        "动静分层：公开首屏结构与 SEO 内容走 SSR 并 dehydrate 注入 React Query；强个性化/高频变化模块（实时优惠、个人历史）留客户端异步拉取，避免拖慢 TTFB。",
+        "切换地址防闪烁：queryKey 纳入 market + locale + geohash/storeId；配合 AbortSignal 自动取消过期请求，对价格/库存敏感区块用骨架屏过渡而非盲目保留旧门店数据误导用户。",
+        "慢模块隔离：非核心推荐栏拆到客户端独立查询或服务端限时 Promise.race / 流式渲染降级；从详情页返回时利用 React Query 缓存（staleTime）+ scrollRestoration 保持滚动位置。"
+      ],
+      "bonusPoints": [
+        "补充：切到门店前预热（prefetchQuery）或区分 TTFB/LCP 监控指标，展示完整性能视角。"
+      ]
+    },
+    {
+      "id": "Q-GM-02",
+      "sessionId": "S-20261227-02",
+      "createdAt": "2026-12-27",
+      "category": "frontend",
+      "difficulty": "进阶",
+      "estimatedMinutes": 4,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "Carousel 轮播 · 性能、CLS 与多端手势",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Carousel",
+        "CLS",
+        "LCP",
+        "移动端手势",
+        "图片优化"
+      ],
+      "question": "首页通常有多个横向轮播（营销 Banner + 门店/商品卡片栏）。在桌面端、手机浏览器和弱网低端 Android 机上，怎么保证 Carousel 流畅，同时控制好首屏 LCP / CLS 和图片流量？",
+      "followUps": [
+        "图片未加载完导致的画面抖动（CLS），以及手机上左右滑 Carousel 时误触发整页竖向滚动或误点进详情页，你是怎么处理的？",
+        "怎么区分「首屏可见轮播项」和「折叠在右侧屏外的第 4、5 张图」，确保优先加载首屏 LCP 图而不浪费弱网带宽？"
+      ],
+      "codeFindings": "这是最容易体现前端细节功底的实战题：既考察 Core Web Vitals，也考察移动端触摸体验与弱网优化。",
+      "answerPoints": [
+        "防抖动（CLS）：为轮播容器与图片槽位固定 aspect-ratio 或明确宽高占位，禁止图片加载完成后才撑开高度。",
+        "手势防误触：结合 touch-action: pan-y 与 CSS Scroll Snap（或滑动距离/方向阈值判断），区分横向拖拽与竖向滚动；滑动结束短时间内阻止子卡片的 click 跳转。",
+        "加载优先级：首屏第 1 张 Banner 设为高优先级（fetchpriority=\"high\" / priority / loading=\"eager\"），屏外折叠项使用 loading=\"lazy\" 并按设备宽度下发 WebP/裁剪图；避免对屏外元素盲目开自动轮播动画占用主线程。"
+      ],
+      "bonusPoints": [
+        "补充：针对低端机支持 prefers-reduced-motion 或节流 resize 监听，避免频繁 reflow/repaint。"
+      ]
+    },
+    {
+      "id": "Q-GM-03",
+      "sessionId": "S-20261227-02",
+      "createdAt": "2026-12-27",
+      "category": "frontend",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "Cart 购物车 · 乐观更新与多状态竞态",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Cart",
+        "乐观更新",
+        "竞态控制",
+        "跨门店冲突"
+      ],
+      "question": "购物车是杂货电商最容易出 Bug 的地方。用户可能会快速连点 +1 / -1、开两个 Tab 同时改数量，或者商品加购后突然售罄/涨价。你的 Cart 状态管理、防连击和一致性是怎么设计的？",
+      "followUps": [
+        "如果加购用了乐观更新（Optimistic Update），用户连续点了 3 次 +1，结果第 2 次请求失败了、第 3 次成功了，界面怎么处理回滚才不会和后端真实数量错乱？",
+        "如果用户在 A 门店加购后又去 B 门店点「加入购物车」（单门店结算限制），前端交互和服务端状态怎么协作避免误删用户原本的购物车？"
+      ],
+      "codeFindings": "重点考察复杂交互下的状态一致性思维——客户端只是视图投影，数量/价格/库存的最终真相源永远在服务端。",
+      "answerPoints": [
+        "连点竞态解法：对同一 SKU 的 +1/-1 操作做防抖合并（发送最终目标 qty 或 delta）或按 SKU 串行化请求队列；响应回写时校验请求序号/版本号防止乱序旧响应覆盖新状态，必要时 cancelQueries 后再失效重拉服务端权威购物车。",
+        "回滚策略：不要简单用单次失败快照盲目覆盖最新本地状态，应在所有在途变更 settle 后以服务端返回为准做 reconcile，并在失败时明确 Toast 提示原因（如库存不足）。",
+        "跨门店与多端同步：A/B 门店冲突时显式弹窗引导确认（替换 or 保留原有购物车），在页面 refocus（refetchOnWindowFocus）及进入结算页时强制拉取最新库存、营业状态与价格。"
+      ],
+      "bonusPoints": [
+        "提到多 Tab 间可借助 BroadcastChannel / storage 事件轻量通知刷新购物车徽标。"
+      ]
+    },
+    {
+      "id": "Q-GM-04",
+      "sessionId": "S-20261227-02",
+      "createdAt": "2026-12-27",
+      "category": "system",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "Checkout 结算 · 价格权威与幂等下单",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "Checkout",
+        "幂等性",
+        "防重复下单",
+        "价格校验"
+      ],
+      "question": "你在 Checkout 链路里处理过哪些逻辑？假如用户停在结算页 10 分钟后点「提交订单」，期间优惠券过期了、配送费涨了或者生鲜缺货了，甚至弱网下连点了两次下单，前后端怎么配合防重复下单和资损？",
+      "followUps": [
+        "为什么结算页的「商品总价、优惠抵扣、配送费、税费」绝对不能信任前端算出的金额？如果后端重新试算的总价跟用户眼前看到的不一致，交互怎么处理？",
+        "提交订单的幂等键（Idempotency Key）应该由哪端生成、放在哪？什么情况下重试必须复用旧 Key，什么情况下用户修改了购物车后必须换新 Key？"
+      ],
+      "codeFindings": "资损防范红线题：前端只负责展示试算结果与收集确认意图，服务端提交订单必须重算校验并保证幂等。",
+      "answerPoints": [
+        "价格权威性：前端提交购物车 ID/优惠券码/地址 ID 与用户确认的 quotedTotal（仅作一致性比对），后端重新从权威服务拉取价格、券状态和库存并核算；若不一致返回结构化错误码（如 PRICE_CHANGED / COUPON_EXPIRED / OUT_OF_STOCK），前端高亮变动项请用户重新确认。",
+        "幂等键设计：前端在用户进入“本次结算确认意图”时生成 UUID 作为 Idempotency-Key 放请求头；弱网超时重试必须复用同一个 Key，用户一旦修改商品/数量/地址/优惠券则生成新 Key；服务端通过 Redis/DB 唯一索引保证同一 Key 只创建一笔订单。",
+        "防连击体验：按钮点击后立刻进入 submitting 锁定态，但明确它只是 UX 保护，真正安全依赖后端幂等与库存预占。"
+      ],
+      "bonusPoints": [
+        "可结合自己做 ImageArt 支付回调与 stockJanus 原子预扣的经验，横向串联幂等与并发控制设计。"
+      ]
+    },
+    {
+      "id": "Q-GM-05",
+      "sessionId": "S-20261227-02",
+      "createdAt": "2026-12-27",
+      "category": "backend",
+      "difficulty": "深挖",
+      "estimatedMinutes": 5,
+      "repo": "简历 · 多市场电商 Web",
+      "codeRef": "Node.js BFF 层 · 聚合裁剪、超时降级与透传",
+      "githubUrl": "https://github.com/yxyzds/yxyjobreview",
+      "tags": [
+        "BFF",
+        "Node.js",
+        "聚合降级",
+        "DTO裁剪",
+        "超时控制"
+      ],
+      "question": "你提到负责了一部分 Node.js BFF 层接口。为什么多市场电商 Web 需要一层 BFF，而不是浏览器直接调各个下游微服务（门店、价格、库存、活动、购物车）？你在 BFF 里实际做了哪些聚合、裁剪或容错？",
+      "followUps": [
+        "假如首页 Feed 的 BFF 接口需要并行调 4 个下游服务（门店 / Banner / 活动 / 地址），其中「活动」服务超时挂了，你是直接返 500，还是做部分降级（Partial Response）？具体怎么写超时控制和错误语义？",
+        "多市场场景下，BFF 怎么把 locale / market / auth token / traceId 安全透传给下游，同时避免把多余的内部字段、敏感成本规则或超大 JSON Payload 直接透传给浏览器？"
+      ],
+      "codeFindings": "表述策略提醒：面试中清晰划定 BFF 职责边界（面向 Web 端的聚合接口、DTO 裁剪、缓存与降级），坦诚说明核心订单/支付状态机在下游微服务，反而更可信且不易被误追。",
+      "answerPoints": [
+        "BFF 核心价值：按页面视图合并多次请求降低弱网 RTT、按端（桌面/移动 Web）裁剪响应体积、屏蔽内部微服务拓扑、集中处理鉴权/错误码映射与多语言格式化。",
+        "部分降级：用 Promise.allSettled 并行调用下游，每个调用配独立 AbortController 超时；强依赖（门店列表/用户位置）失败才返错，弱依赖（营销活动/Banner）超时或报错则降级为空数组/兜底缓存并上报监控告警与 partial 字段。",
+        "安全透传与白名单：使用中间件统一提取与透传 x-trace-id / locale / market / auth 上下文，严禁原样转发下游原始 JSON，通过显式 DTO Mapper 白名单挑选前端所需字段，防敏感字段泄露与包体膨胀。"
+      ],
+      "bonusPoints": [
+        "准备 1 个真实具体的 BFF 接口走读案例：输入参数 → 并行调了哪 2～3 个下游/缓存 → 做了什么字段转换与降级。"
+      ]
     }
   ],
-  "builtAt": "2026-12-27T07:26:07.781Z"
+  "builtAt": "2026-12-27T10:14:05.058Z"
 };

@@ -132,5 +132,26 @@
       "Q-PRJ-08",
       "Q-PRJ-09"
     ]
+  },
+  {
+    "id": "S-20261227-02",
+    "date": "2026-12-27",
+    "title": "多市场电商 Web 专项：Feed / Carousel / Cart / Checkout / Node.js BFF",
+    "phase": "专项深挖 · 第 6 场",
+    "source": "围绕首页 Feed、轮播、购物车、结算与 BFF 定制（已脱敏）",
+    "focusCategories": [
+      "frontend",
+      "backend",
+      "system"
+    ],
+    "estimatedMinutes": 30,
+    "summary": "聚焦多市场杂货配送 Web 中亲自负责的五大核心模块：Next.js 首页 Feed 数据流、Carousel 性能与手势交互、Cart 乐观更新与竞态、Checkout 价格权威与幂等下单、Node.js BFF 聚合裁剪与超时降级。",
+    "questionIds": [
+      "Q-GM-01",
+      "Q-GM-02",
+      "Q-GM-03",
+      "Q-GM-04",
+      "Q-GM-05"
+    ]
   }
 ]
